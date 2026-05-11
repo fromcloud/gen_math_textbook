@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>수능 패턴 공략집 원고 제작 시스템</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Pretendard', 'Noto Sans KR', sans-serif; background: #f0f0f5; min-height: 100vh; color: #1a1a2e; }
+
+.header { background: #1a1a2e; padding: 18px 32px; display: flex; align-items: center; gap: 16px; border-bottom: 2px solid #2d2d45; flex-wrap: wrap; }
+.logo { color: #fff; font-size: 18px; font-weight: 700; letter-spacing: -0.5px; }
+.logo span { color: #4ade80; }
+.header-tools { margin-left: auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.api-wrap { display: flex; gap: 8px; align-items: center; }
+.api-wrap input { padding: 7px 12px; border-radius: 6px; border: 1px solid #3a3a55; background: #252540; color: #fff; font-size: 13px; width: 240px; }
+.api-wrap input::placeholder { color: #666; }
+.header-btn { padding: 7px 14px; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 700; transition: all 0.2s; }
+.btn-save-key { background: #4ade80; color: #000; }
+.btn-save-key:hover { background: #22c55e; }
+.btn-guide { background: #3a3a55; color: #ccc; border: 1px solid #555; }
+.btn-guide:hover { background: #4a4a70; color: #fff; }
+.btn-guide.loaded { background: #1e3a5f; color: #60a5fa; border-color: #3b82f6; }
+.guide-badge { background: #1e3a5f; color: #60a5fa; border: 1px solid #3b82f6; border-radius: 12px; padding: 3px 10px; font-size: 11px; font-weight: 700; }
+.example-badge { background: #14532d; color: #4ade80; border: 1px solid #16a34a; border-radius: 12px; padding: 3px 10px; font-size: 11px; font-weight: 700; }
+
+.tabs { display: flex; background: #1a1a2e; border-bottom: 2px solid #2d2d45; }
+.tab { padding: 13px 28px; cursor: pointer; font-size: 14px; font-weight: 600; color: #888; border-bottom: 2px solid transparent; transition: all 0.2s; }
+.tab.active { color: #4ade80; border-bottom-color: #4ade80; }
+.tab:hover { color: #ccc; }
+
+.container { max-width: 960px; margin: 0 auto; padding: 28px 20px; }
+
+.step-nav { display: flex; align-items: center; margin-bottom: 28px; }
+.step-item { display: flex; align-items: center; gap: 6px; }
+.step-circle { width: 26px; height: 26px; border-radius: 50%; background: #dddde8; color: #999; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 1px solid #c8c8d8; }
+.step-item.active .step-circle { background: #1a1a2e; color: #4ade80; border-color: #1a1a2e; }
+.step-item.done .step-circle { background: #16a34a; color: #fff; border-color: #16a34a; }
+.step-label { font-size: 11px; color: #999; }
+.step-item.active .step-label { color: #1a1a2e; font-weight: 700; }
+.step-item.done .step-label { color: #16a34a; }
+.step-line { flex: 1; height: 1px; background: #d0d0dd; min-width: 20px; }
+
+.card { background: #ffffff; border-radius: 12px; padding: 24px; margin-bottom: 16px; border: 1px solid #e0e0ea; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+.card-title { font-size: 15px; font-weight: 700; color: #1a1a2e; margin-bottom: 18px; letter-spacing: -0.3px; }
+
+.upload-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.dropzone { border: 2px dashed #c8c8d8; border-radius: 10px; padding: 36px 16px; text-align: center; cursor: pointer; transition: all 0.2s; background: #f7f7fc; }
+.dropzone:hover, .dropzone.dragover { border-color: #16a34a; background: #f0fdf4; }
+.dropzone-icon { font-size: 30px; margin-bottom: 10px; }
+.dropzone-text { font-size: 13px; color: #888; line-height: 1.7; }
+.dropzone-label { font-size: 13px; font-weight: 600; color: #444; margin-bottom: 8px; }
+.preview-img { max-width: 100%; max-height: 180px; border-radius: 6px; margin-top: 10px; display: none; border: 1px solid #e0e0ea; }
+
+.btn { padding: 9px 18px; border: none; border-radius: 7px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.2s; letter-spacing: -0.2px; }
+.btn-primary { background: #1a1a2e; color: #fff; }
+.btn-primary:hover { background: #2d2d50; }
+.btn-primary:disabled { background: #c8c8d8; color: #999; cursor: not-allowed; }
+.btn-secondary { background: #f0f0f5; color: #555; border: 1px solid #d0d0dd; }
+.btn-secondary:hover { background: #e4e4ee; color: #222; }
+.btn-feedback { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+.btn-feedback:hover { background: #dcfce7; }
+.btn-save-example { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+.btn-save-example:hover { background: #dbeafe; }
+.btn-confirm-all { background: #1a1a2e; color: #fff; font-size: 15px; font-weight: 700; padding: 14px 32px; border-radius: 8px; width: 100%; margin-top: 8px; }
+.btn-confirm-all:hover { background: #2d2d50; }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+
+.text-editor { width: 100%; border: 1px solid #d0d0dd; border-radius: 8px; padding: 12px; font-size: 14px; line-height: 1.8; min-height: 200px; resize: vertical; font-family: inherit; background: #fafafa; color: #1a1a2e; }
+.text-editor::placeholder { color: #aaa; }
+.text-editor:focus { outline: none; border-color: #1a1a2e; }
+
+.pattern-input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
+.pattern-field label { display: block; font-size: 11px; font-weight: 700; color: #888; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+.pattern-field input { width: 100%; padding: 9px 12px; border: 1px solid #d0d0dd; border-radius: 7px; font-size: 14px; background: #fafafa; color: #1a1a2e; }
+.pattern-field input::placeholder { color: #aaa; }
+.pattern-field input:focus { outline: none; border-color: #1a1a2e; }
+
+.corner-card { background: #ffffff; border-radius: 10px; padding: 20px; margin-bottom: 14px; border: 1px solid #e0e0ea; border-left: 4px solid #1a1a2e; box-shadow: 0 1px 6px rgba(0,0,0,0.05); }
+.corner-title { font-size: 14px; font-weight: 700; color: #1a1a2e; margin-bottom: 14px; }
+.corner-content { font-size: 14px; line-height: 1.9; color: #333; min-height: 50px; }
+
+.feedback-area { margin-top: 14px; border-top: 1px solid #ebebf2; padding-top: 14px; }
+.feedback-textarea { width: 100%; border: 1px solid #d0d0dd; border-radius: 7px; padding: 9px 12px; font-size: 13px; line-height: 1.6; min-height: 68px; resize: vertical; font-family: inherit; background: #fafafa; color: #1a1a2e; }
+.feedback-textarea::placeholder { color: #aaa; }
+.feedback-textarea:focus { outline: none; border-color: #1a1a2e; }
+.corner-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+.ok-badge { display: inline-flex; align-items: center; gap: 4px; background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; border-radius: 20px; padding: 3px 10px; font-size: 11px; font-weight: 700; }
+
+.formula-box { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.formula-left { background: #f0fdf4; border-radius: 8px; padding: 16px; font-size: 14px; line-height: 1.8; border: 1px solid #bbf7d0; color: #1a1a2e; }
+.formula-right { background: #fafafa; border-radius: 8px; padding: 16px; font-size: 14px; line-height: 1.8; border: 1px solid #e0e0ea; color: #1a1a2e; }
+.formula-proof { background: #fffbeb; border-radius: 8px; padding: 14px; border-left: 4px solid #f59e0b; font-size: 13px; line-height: 1.8; color: #333; margin-bottom: 14px; }
+.formula-proof-title { font-size: 11px; font-weight: 700; color: #d97706; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+.check-box { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-top: 12px; font-size: 13px; line-height: 1.7; color: #333; }
+.check-title { font-size: 11px; font-weight: 700; color: #d97706; margin-bottom: 4px; }
+
+.answer-box { background: #f0fdf4; border-radius: 8px; padding: 14px 18px; margin-top: 4px; font-size: 16px; font-weight: 700; color: #16a34a; border: 1px solid #bbf7d0; display: inline-block; }
+.svg-container { text-align: center; margin: 16px 0; }
+
+.export-box { background: #1a1a2e; color: #ccc; border-radius: 8px; padding: 16px; font-family: monospace; font-size: 13px; line-height: 1.6; max-height: 500px; overflow-y: auto; white-space: pre-wrap; border: 1px solid #2d2d45; }
+
+.loading { display: none; align-items: center; gap: 8px; color: #16a34a; font-size: 13px; }
+.loading.show { display: flex; }
+.spinner { width: 15px; height: 15px; border: 2px solid #bbf7d0; border-top-color: #16a34a; border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.sim-item-row { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; background: #f7f7fc; border-radius: 8px; padding: 12px 16px; margin-bottom: 8px; border: 1px solid #e0e0ea; }
+.sim-item-label { font-size: 13px; font-weight: 700; color: #1a1a2e; }
+.difficulty-input { width: 80px; padding: 6px 10px; border: 1px solid #d0d0dd; border-radius: 6px; font-size: 14px; text-align: center; background: #fff; color: #1a1a2e; }
+.difficulty-input:focus { outline: none; border-color: #1a1a2e; }
+.difficulty-hint { font-size: 11px; color: #999; margin-top: 3px; }
+.sim-result-card { background: #fff; border-radius: 10px; padding: 20px; margin-bottom: 14px; border: 1px solid #e0e0ea; border-left: 4px solid #16a34a; box-shadow: 0 1px 6px rgba(0,0,0,0.05); }
+.sim-result-title { font-size: 14px; font-weight: 700; color: #16a34a; margin-bottom: 14px; }
+.sim-section { margin-bottom: 12px; }
+.sim-section-label { font-size: 10px; font-weight: 700; color: #999; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.8px; }
+.sim-content { font-size: 14px; line-height: 1.8; color: #333; }
+.sim-answer { background: #f0fdf4; border-radius: 7px; padding: 10px 16px; font-size: 14px; font-weight: 700; color: #16a34a; margin-top: 10px; display: inline-block; border: 1px solid #bbf7d0; }
+.info-box { background: #f7f7fc; border-radius: 8px; padding: 14px 16px; margin-top: 12px; font-size: 13px; color: #666; line-height: 1.8; border: 1px solid #e0e0ea; }
+.info-box strong { color: #333; }
+
+/* 예시 저장 패널 */
+.example-panel { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 12px 16px; margin-top: 10px; font-size: 12px; color: #1e40af; display: flex; align-items: center; gap: 8px; }
+.example-panel-icon { font-size: 16px; }
+
+.section-divider { border: none; border-top: 1px solid #e0e0ea; margin: 8px 0 20px 0; }
+.corner-content .red { color: #dc2626; font-weight: 700; }
+
+.hidden { display: none; }
+.flex-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+.mt-24 { margin-top: 24px; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; }
+.badge-green { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+.badge-orange { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+
+.section-disabled { opacity: 0.35; pointer-events: none; filter: grayscale(30%); transition: opacity 0.3s; }
+.section-disabled .card-title::after { content: ' 🔒'; font-size: 11px; color: #aaa; }
+.section-disabled .corner-title::after { content: ' 🔒'; font-size: 11px; color: #aaa; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">📚 수능 패턴 <span>공략집</span> 원고 제작 시스템</div>
+  <div class="header-tools">
+    <!-- 지침 파일 업로드 -->
+    <button class="header-btn btn-guide" id="btnGuide" onclick="document.getElementById('fileGuide').click()" title="작성 지침 TXT/MD/PDF 파일 업로드">
+      📋 지침 파일
+    </button>
+    <input type="file" id="fileGuide" accept=".txt,.md,.pdf" class="hidden" onchange="loadGuideFile(this)">
+    <span class="guide-badge hidden" id="guideBadge">📋 지침 로드됨</span>
+
+    <!-- 누적 예시 현황 -->
+    <span class="example-badge hidden" id="exampleBadge">⭐ 예시 0개</span>
+
+    <!-- API 키 -->
+    <div class="api-wrap">
+      <input type="password" id="apiKeyInput" placeholder="Claude API Key (sk-ant-...)">
+      <button class="header-btn btn-save-key" onclick="saveKey()">저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab(1)">기능 1: 패턴 원고 생성</div>
+  <div class="tab" onclick="switchTab(2)">기능 2: 유사 문항 생성</div>
+</div>
+
+<!-- ===== 기능 1 ===== -->
+<div id="feat1" class="container">
+
+  <div class="step-nav">
+    <div class="step-item active" id="sn1"><div class="step-circle">1</div><div class="step-label">파일 업로드</div></div>
+    <div class="step-line"></div>
+    <div class="step-item" id="sn2"><div class="step-circle">2</div><div class="step-label">타이핑 확인</div></div>
+    <div class="step-line"></div>
+    <div class="step-item" id="sn3"><div class="step-circle">3</div><div class="step-label">패턴명 입력</div></div>
+    <div class="step-line"></div>
+    <div class="step-item" id="sn4"><div class="step-circle">4</div><div class="step-label">원고 생성</div></div>
+    <div class="step-line"></div>
+    <div class="step-item" id="sn5"><div class="step-circle">5</div><div class="step-label">내보내기</div></div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div id="step1" class="card">
+    <div class="card-title">📁 STEP 1 — 문제 & 해설 파일 업로드</div>
+    <div class="upload-row">
+      <div>
+        <div class="dropzone-label">문제 파일 <span class="badge badge-green">필수</span></div>
+        <div class="dropzone" id="dropzoneQ" ondragover="ev(event)" ondragleave="el(event)" ondrop="ed(event,'Q')" onclick="document.getElementById('fileQ').click()">
+          <div class="dropzone-icon">📄</div>
+          <div class="dropzone-text">클릭하거나 파일을 드래그<br><small>JPG · PNG · PDF 지원</small></div>
+        </div>
+        <input type="file" id="fileQ" accept="image/*,.pdf" class="hidden" onchange="onFileQ(this)">
+        <img id="prevQ" class="preview-img">
+      </div>
+      <div>
+        <div class="dropzone-label">해설 파일 <span class="badge badge-orange">선택</span></div>
+        <div class="dropzone" id="dropzoneA" ondragover="ev(event)" ondragleave="el(event)" ondrop="ed(event,'A')" onclick="document.getElementById('fileA').click()">
+          <div class="dropzone-icon">📋</div>
+          <div class="dropzone-text">클릭하거나 파일을 드래그<br><small>JPG · PNG · PDF 지원</small></div>
+        </div>
+        <input type="file" id="fileA" accept="image/*,.pdf" class="hidden" onchange="onFileA(this)">
+        <img id="prevA" class="preview-img">
+      </div>
+    </div>
+    <div class="flex-row mt-12">
+      <button class="btn btn-primary" id="btnTranscript" disabled onclick="startTranscript()">📝 타이핑 시작</button>
+      <button class="btn btn-secondary btn-sm hidden" id="btnClear" onclick="clearFiles()">✕ 초기화</button>
+      <div class="loading" id="loadT"><div class="spinner"></div> 이미지 분석 중...</div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div id="step2" class="card">
+    <div class="card-title">✏️ STEP 2 — 타이핑 확인 & 수정</div>
+    <textarea class="text-editor" id="transcriptEdit" placeholder="AI가 타이핑한 내용이 여기에 표시됩니다..."></textarea>
+    <div class="flex-row mt-12">
+      <button class="btn btn-secondary btn-sm" onclick="reqCorrect()">↺ 수정 요청</button>
+      <div class="loading" id="loadC"><div class="spinner"></div> 수정 중...</div>
+      <button class="btn btn-primary" onclick="confirmTranscript()">✓ 완료 — 원고 생성으로</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div id="step3" class="card">
+    <div class="card-title">🏷 STEP 3 — 패턴명 입력</div>
+    <div class="pattern-input-row">
+      <div class="pattern-field">
+        <label>교과 패턴명 <span style="color:#f87171">*</span></label>
+        <input type="text" id="inputCurriculum" placeholder="예) 거듭제곱근의 성질">
+      </div>
+      <div class="pattern-field">
+        <label>필수 패턴명</label>
+        <input type="text" id="inputPattern" placeholder="AI 생성 또는 직접 입력">
+      </div>
+    </div>
+    <div class="flex-row">
+      <button class="btn btn-secondary btn-sm" onclick="genPatternName()">⚡ 필수 패턴명 AI 생성</button>
+      <div class="loading" id="loadP"><div class="spinner"></div> 생성 중...</div>
+      <button class="btn btn-primary" onclick="confirmPattern()">✓ 확정 → 원고 생성 시작</button>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div id="step4">
+
+    <!-- 패턴 설명 -->
+    <div class="corner-card" id="cardTheme">
+      <div class="corner-title">📖 패턴 설명</div>
+      <div class="corner-content" id="contentTheme"></div>
+      <div class="feedback-area">
+        <textarea class="feedback-textarea" id="fbTheme" placeholder="수정 의견 입력..."></textarea>
+        <div class="corner-actions">
+          <button class="btn btn-feedback btn-sm" onclick="applyFeedback('theme')">↺ 피드백 반영</button>
+          <button class="btn btn-secondary btn-sm" onclick="genCorner('theme')">↻ 재생성</button>
+          <div class="loading" id="loadTheme"><div class="spinner"></div></div>
+          <button class="btn btn-primary btn-sm" onclick="okCorner('theme')" id="okTheme">✓ OK</button>
+          <span class="ok-badge hidden" id="badgeTheme">✓ 확정</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 조건 정리 -->
+    <div class="corner-card" id="cardCond">
+      <div class="corner-title">① 조건 정리</div>
+      <div class="corner-content" id="contentCond"></div>
+      <div class="feedback-area">
+        <textarea class="feedback-textarea" id="fbCond" placeholder="수정 의견 입력..."></textarea>
+        <div class="corner-actions">
+          <button class="btn btn-feedback btn-sm" onclick="applyFeedback('cond')">↺ 피드백 반영</button>
+          <button class="btn btn-secondary btn-sm" onclick="genCorner('cond')">↻ 재생성</button>
+          <div class="loading" id="loadCond"><div class="spinner"></div></div>
+          <button class="btn btn-primary btn-sm" onclick="okCorner('cond')" id="okCond">✓ OK</button>
+          <span class="ok-badge hidden" id="badgeCond">✓ 확정</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 풀이 전략 -->
+    <div class="corner-card" id="cardStrat">
+      <div class="corner-title">② 풀이 전략</div>
+      <div class="corner-content" id="contentStrat"></div>
+      <div class="feedback-area">
+        <textarea class="feedback-textarea" id="fbStrat" placeholder="수정 의견 입력..."></textarea>
+        <div class="corner-actions">
+          <button class="btn btn-feedback btn-sm" onclick="applyFeedback('strat')">↺ 피드백 반영</button>
+          <button class="btn btn-secondary btn-sm" onclick="genCorner('strat')">↻ 재생성</button>
+          <div class="loading" id="loadStrat"><div class="spinner"></div></div>
+          <button class="btn btn-primary btn-sm" onclick="okCorner('strat')" id="okStrat">✓ OK</button>
+          <span class="ok-badge hidden" id="badgeStrat">✓ 확정</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 단계별 풀이 -->
+    <div class="corner-card" id="cardSol">
+      <div class="corner-title">③ 단계별 풀이</div>
+      <div class="corner-content" id="contentSol"></div>
+      <div class="svg-container" id="svgSol"></div>
+      <div class="feedback-area">
+        <textarea class="feedback-textarea" id="fbSol" placeholder="수정 의견 입력..."></textarea>
+        <div class="corner-actions">
+          <button class="btn btn-feedback btn-sm" onclick="applyFeedback('sol')">↺ 피드백 반영</button>
+          <button class="btn btn-secondary btn-sm" onclick="genCorner('sol')">↻ 재생성</button>
+          <div class="loading" id="loadSol"><div class="spinner"></div></div>
+          <button class="btn btn-primary btn-sm" onclick="okCorner('sol')" id="okSol">✓ OK</button>
+          <span class="ok-badge hidden" id="badgeSol">✓ 확정</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Check -->
+    <div class="corner-card" id="cardCheck">
+      <div class="corner-title">✅ Check</div>
+      <div class="corner-content" id="contentCheck"></div>
+      <div class="feedback-area">
+        <textarea class="feedback-textarea" id="fbCheck" placeholder="수정 의견 입력..."></textarea>
+        <div class="corner-actions">
+          <button class="btn btn-feedback btn-sm" onclick="applyFeedback('check')">↺ 피드백 반영</button>
+          <button class="btn btn-secondary btn-sm" onclick="genCorner('check')">↻ 재생성</button>
+          <div class="loading" id="loadCheck"><div class="spinner"></div></div>
+          <button class="btn btn-primary btn-sm" onclick="okCorner('check')" id="okCheck">✓ OK</button>
+          <span class="ok-badge hidden" id="badgeCheck">✓ 확정</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 정답 -->
+    <div class="corner-card" id="cardAnswer">
+      <div class="corner-title">④ 정답</div>
+      <div id="contentAnswer" style="margin-top:4px;"></div>
+    </div>
+
+    <!-- 개꿀 공식 -->
+    <div class="corner-card" id="cardFormula">
+      <div class="corner-title">⑤ 교과서에 없는 개꿀 공식</div>
+      <div class="formula-box">
+        <div class="formula-left" id="formulaLeft"></div>
+        <div class="formula-right" id="formulaRight"></div>
+      </div>
+      <div class="formula-proof hidden" id="formulaProof">
+        <div class="formula-proof-title">📐 증명</div>
+        <div id="formulaProofContent"></div>
+      </div>
+      <div class="feedback-area">
+        <textarea class="feedback-textarea" id="fbFormula" placeholder="수정 의견 입력..."></textarea>
+        <div class="corner-actions">
+          <button class="btn btn-feedback btn-sm" onclick="applyFeedback('formula')">↺ 피드백 반영</button>
+          <button class="btn btn-secondary btn-sm" onclick="genCorner('formula')">↻ 재생성</button>
+          <div class="loading" id="loadFormula"><div class="spinner"></div></div>
+          <button class="btn btn-primary btn-sm" onclick="okCorner('formula')" id="okFormula">✓ OK</button>
+          <span class="ok-badge hidden" id="badgeFormula">✓ 확정</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 전체 확정 + 예시 저장 -->
+    <div id="confirmAllWrap" class="mt-24">
+      <hr class="section-divider">
+      <button class="btn btn-confirm-all" onclick="buildExport()">🎉 전체 원고 확정 → 내보내기</button>
+      <div class="flex-row mt-12">
+        <button class="btn btn-save-example" onclick="saveAsExample()">⭐ 이 원고를 예시로 저장</button>
+        <span style="font-size:12px;color:#888;">저장하면 다음 원고 생성 시 AI가 이 스타일을 참고합니다.</span>
+      </div>
+      <div class="example-panel hidden" id="exampleSavedMsg">
+        <span class="example-panel-icon">✅</span>
+        <span id="exampleSavedText"></span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- STEP 5 -->
+  <div id="step5" class="card">
+    <div class="card-title">📤 STEP 5 — 원고 내보내기</div>
+    <div class="export-box" id="exportContent"></div>
+    <div class="flex-row mt-16">
+      <button class="btn btn-primary" onclick="dlMD()">⬇ Markdown 다운로드</button>
+      <button class="btn btn-secondary" onclick="dlPDF()">🖨 인쇄 / PDF</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== 기능 2 ===== -->
+<div id="feat2" class="container hidden">
+
+  <div class="step-nav">
+    <div class="step-item active" id="sn2_1"><div class="step-circle">1</div><div class="step-label">파일 업로드</div></div>
+    <div class="step-line"></div>
+    <div class="step-item" id="sn2_2"><div class="step-circle">2</div><div class="step-label">타이핑 확인</div></div>
+    <div class="step-line"></div>
+    <div class="step-item" id="sn2_3"><div class="step-circle">3</div><div class="step-label">생성 설정</div></div>
+    <div class="step-line"></div>
+    <div class="step-item" id="sn2_4"><div class="step-circle">4</div><div class="step-label">유사 문항</div></div>
+    <div class="step-line"></div>
+    <div class="step-item" id="sn2_5"><div class="step-circle">5</div><div class="step-label">내보내기</div></div>
+  </div>
+
+  <div id="f2step1" class="card">
+    <div class="card-title">📁 STEP 1 — 원본 문제 & 해설 업로드</div>
+    <div class="upload-row">
+      <div>
+        <div class="dropzone-label">문제 파일 <span class="badge badge-green">필수</span></div>
+        <div class="dropzone" id="f2dropzoneQ" ondragover="ev(event)" ondragleave="el(event)" ondrop="f2ed(event,'Q')" onclick="document.getElementById('f2fileQ').click()">
+          <div class="dropzone-icon">📄</div>
+          <div class="dropzone-text">클릭하거나 파일을 드래그<br><small>JPG · PNG · PDF 지원</small></div>
+        </div>
+        <input type="file" id="f2fileQ" accept="image/*,.pdf" class="hidden" onchange="f2onFileQ(this)">
+        <img id="f2prevQ" class="preview-img">
+      </div>
+      <div>
+        <div class="dropzone-label">해설 파일 <span class="badge badge-orange">선택</span></div>
+        <div class="dropzone" id="f2dropzoneA" ondragover="ev(event)" ondragleave="el(event)" ondrop="f2ed(event,'A')" onclick="document.getElementById('f2fileA').click()">
+          <div class="dropzone-icon">📋</div>
+          <div class="dropzone-text">클릭하거나 파일을 드래그<br><small>JPG · PNG · PDF 지원</small></div>
+        </div>
+        <input type="file" id="f2fileA" accept="image/*,.pdf" class="hidden" onchange="f2onFileA(this)">
+        <img id="f2prevA" class="preview-img">
+      </div>
+    </div>
+    <div class="flex-row mt-12">
+      <button class="btn btn-primary" id="f2btnTranscript" disabled onclick="f2startTranscript()">📝 타이핑 시작</button>
+      <button class="btn btn-secondary btn-sm hidden" id="f2btnClear" onclick="f2clearFiles()">✕ 초기화</button>
+      <div class="loading" id="f2loadT"><div class="spinner"></div> 분석 중...</div>
+    </div>
+  </div>
+
+  <div id="f2step2" class="card">
+    <div class="card-title">✏️ STEP 2 — 타이핑 확인 & 수정</div>
+    <textarea class="text-editor" id="f2transcriptEdit" placeholder="AI가 타이핑한 내용이 여기에 표시됩니다..."></textarea>
+    <div class="flex-row mt-12">
+      <button class="btn btn-secondary btn-sm" onclick="f2reqCorrect()">↺ 수정 요청</button>
+      <div class="loading" id="f2loadC"><div class="spinner"></div> 수정 중...</div>
+      <button class="btn btn-primary" onclick="f2confirmTranscript()">✓ 완료</button>
+    </div>
+  </div>
+
+  <div id="f2step3" class="card">
+    <div class="card-title">⚙️ STEP 3 — 유사 문항 생성 설정</div>
+    <div class="flex-row" style="margin-bottom:16px;">
+      <label style="font-size:13px;font-weight:600;color:#555;">생성 문항 수:</label>
+      <input type="number" id="simCount" value="2" min="1" max="10" style="width:65px;padding:6px 10px;border:1px solid #d0d0dd;border-radius:6px;font-size:14px;text-align:center;background:#fff;color:#1a1a2e;">
+      <button class="btn btn-secondary btn-sm" onclick="updateSimRows()">적용</button>
+    </div>
+    <div id="simRows"></div>
+    <div class="info-box">
+      <strong>난이도 기준</strong><br>
+      • <strong style="color:#16a34a">0%</strong> — 숫자·계수만 변경, 풀이 구조 동일<br>
+      • <strong style="color:#2563eb">음수 (%)</strong> — 조건 단순화 (더 쉬움)<br>
+      • <strong style="color:#dc2626">양수 (+%)</strong> — 조건 추가·복잡화 (더 어려움)
+    </div>
+    <div class="flex-row mt-16">
+      <button class="btn btn-primary" onclick="f2generateAll()">⚡ 유사 문항 생성</button>
+      <div class="loading" id="f2loadGen"><div class="spinner"></div> 생성 중...</div>
+    </div>
+  </div>
+
+  <div id="f2step4"></div>
+
+  <div id="f2step5" class="card">
+    <div class="card-title">📤 STEP 5 — 유사 문항 내보내기</div>
+    <div class="export-box" id="f2exportContent"></div>
+    <div class="flex-row mt-16">
+      <button class="btn btn-primary" onclick="f2dlMD()">⬇ Markdown 다운로드</button>
+      <button class="btn btn-secondary" onclick="dlPDF()">🖨 인쇄 / PDF</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+// ========================
+// 상태
+// ========================
+const S = {
+  apiKey: '',
+  step: 1,
+  fileB64Q: null, fileMimeQ: null,
+  fileB64A: null, fileMimeA: null,
+  transcript: '',
+  confirmed: '',
+  curriculumPattern: '',
+  essentialPattern: '',
+  corners: { theme:'', cond:'', strat:'', sol:'', check:'', formula:'', answer:'' },
+  okStatus: { theme:false, cond:false, strat:false, sol:false, check:false, formula:false },
+  guideText: '',       // 업로드된 지침 파일 내용
+  examples: []         // 누적 확정 예시 원고 배열
+};
+
+const S2 = {
+  fileB64Q: null, fileMimeQ: null,
+  fileB64A: null, fileMimeA: null,
+  transcript: '', confirmed: '',
+  simItems: [], step: 1
+};
+
+// ========================
+// 시스템 프롬프트 빌더
+// (지침 파일 + 누적 예시를 동적으로 조합)
+// ========================
+function buildSystem() {
+  // 기본 시스템 프롬프트: 지침 파일이 로드되어 있으면 그것을 사용, 없으면 내장 기본값 사용
+  const baseSystem = S.guideText.trim() || `당신은 대한민국 수학 교육계의 일타강사이자, 개념의 본질부터 수능 출제 원리까지 수학 내용에 관한 한 타의 추종을 불허하는 전문가입니다.
+
+[타겟 독자]
+2028학년도 수능(22개정 교육과정)을 준비하는 중상위권(2~4등급 초반) 학생들을 2등급까지 올리면서 1등급에 도전할 수 있게 만드는 것이 목표인 교재입니다.
+
+[핵심 가치]
+수학적으로 완벽하게 정확하면서도, 시험장에서 즉각 실행 가능한 풀이 전략과 풀이 도구(개꿀 공식)를 완성도 높은 원고로 구현한다.
+
+[공통 규칙]
+1. 모든 수식은 LaTeX 형식 (인라인: \\(...\\), 블록: \\[...\\])
+2. 순수 JSON으로만 응답 (마크다운 코드블록 없이)
+3. SVG가 필요한 경우 SVG 코드를 문자열로 포함
+4. 22개정 교육과정 범위 엄격 준수
+5. 수학적 정확성이 최우선`;
+
+  // 누적 예시가 있으면 시스템 프롬프트 하단에 추가
+  if (S.examples.length === 0) return baseSystem;
+
+  const exampleBlock = S.examples.map((ex, i) => `
+=== 확정 예시 원고 ${i + 1} (교과 패턴명: ${ex.curriculum} / 필수 패턴명: ${ex.pattern}) ===
+[패턴 설명]
+${ex.theme}
+
+[조건 정리]
+${ex.cond}
+
+[풀이 전략]
+${ex.strat}
+
+[단계별 풀이]
+${ex.sol}
+
+[Check]
+${ex.check}
+
+[개꿀 공식]
+${ex.formula}
+=== 예시 원고 ${i + 1} 끝 ===`).join('\n');
+
+  return `${baseSystem}
+
+---
+
+[확정 예시 원고 — 아래 스타일을 반드시 참고하여 동일한 톤·구조·표현 방식으로 원고를 작성하세요]
+${exampleBlock}`;
+}
+
+// ========================
+// 지침 파일 로드
+// ========================
+function loadGuideFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+
+  // PDF는 텍스트 추출이 브라우저에서 어려우므로 txt/md만 직접 읽기
+  if (file.type === 'application/pdf') {
+    alert('⚠️ PDF 지침 파일은 현재 텍스트 추출이 제한됩니다.\nTXT 또는 MD 파일로 변환 후 업로드해 주세요.');
+    input.value = '';
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    S.guideText = e.target.result;
+    document.getElementById('btnGuide').classList.add('loaded');
+    document.getElementById('btnGuide').textContent = '📋 지침 로드됨';
+    show('guideBadge');
+    alert(`✅ 지침 파일 로드 완료!\n파일명: ${file.name}\n글자 수: ${S.guideText.length.toLocaleString()}자\n\n이제 모든 원고 생성 시 이 지침이 자동으로 적용됩니다.`);
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+// ========================
+// 예시 원고 저장
+// ========================
+function saveAsExample() {
+  const c = S.corners;
+  if (!c.theme && !c.sol) {
+    alert('저장할 원고가 없습니다. 원고를 먼저 생성해주세요.');
+    return;
+  }
+
+  const example = {
+    curriculum: S.curriculumPattern,
+    pattern: S.essentialPattern,
+    theme: c.theme.replace(/<red>/g,'').replace(/<\/red>/g,''),
+    cond: c.cond,
+    strat: c.strat,
+    sol: c.sol,
+    check: c.check,
+    formula: c.formula || '해당 없음',
+    savedAt: new Date().toLocaleString('ko-KR')
+  };
+
+  S.examples.push(example);
+  updateExampleBadge();
+
+  const msgEl = document.getElementById('exampleSavedMsg');
+  document.getElementById('exampleSavedText').textContent =
+    `예시 원고 ${S.examples.length}개 저장됨 — "${example.curriculum} / ${example.pattern}" 이 스타일이 다음 원고 생성에 반영됩니다.`;
+  msgEl.classList.remove('hidden');
+
+  setTimeout(() => msgEl.classList.add('hidden'), 5000);
+}
+
+function updateExampleBadge() {
+  const badge = document.getElementById('exampleBadge');
+  badge.textContent = `⭐ 예시 ${S.examples.length}개`;
+  badge.classList.remove('hidden');
+}
+
+// ========================
+// API 호출 (buildSystem() 사용)
+// ========================
+async function api(messages, maxTokens = 2000) {
+  const r = await fetch('http://localhost:5000/api/messages', {
+    method: 'POST',
+    headers: {
+      'x-api-key': S.apiKey,
+      'anthropic-version': '2023-06-01',
+      'content-type': 'application/json'
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: maxTokens,
+      system: buildSystem(),
+      messages
+    })
+  });
+  if (!r.ok) throw new Error(`API Error: ${r.status} ${await r.text()}`);
+  const d = await r.json();
+  const text = d.content[0].text.trim();
+
+  // 1차 시도: 코드블록 제거 후 파싱
+  try {
+    const clean = text
+      .replace(/^```json\s*/i, '')
+      .replace(/^```\s*/i, '')
+      .replace(/```[\s\S]*$/i, '')
+      .trim();
+    return JSON.parse(clean);
+  } catch(e1) {}
+
+  // 2차 시도: ```json ... ``` 블록 추출
+  try {
+    const m1 = text.match(/```json\s*([\s\S]*?)```/i);
+    if (m1) return JSON.parse(m1[1].trim());
+  } catch(e2) {}
+
+  // 3차 시도: { } 블록 추출
+  try {
+    const m2 = text.match(/\{[\s\S]*\}/);
+    if (m2) return JSON.parse(m2[0]);
+  } catch(e3) {}
+
+  // 모두 실패 시 오류
+  console.error('Claude 원문 응답:', text);
+  throw new Error('JSON 파싱 실패. Claude 응답이 JSON 형식이 아닙니다.\n\n' + text.substring(0, 200));
+}
+
+
+function saveKey() {
+  S.apiKey = document.getElementById('apiKeyInput').value.trim();
+  alert(S.apiKey ? '✅ API 키 저장 완료' : '⚠️ API 키를 입력해주세요.');
+}
+
+function switchTab(n) {
+  document.getElementById('feat1').classList.toggle('hidden', n !== 1);
+  document.getElementById('feat2').classList.toggle('hidden', n !== 2);
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i+1===n));
+}
+
+// ========================
+// 프롬프트
+// ========================
+const PROMPTS = {
+  transcript: (hasAnswer) => `다음 이미지를 보고 문제${hasAnswer ? '와 해설' : ''}를 원본 그대로 정확하게 타이핑하세요.
+수식은 반드시 LaTeX으로 변환하여 표기합니다.
+반드시 아래 JSON 형식으로만 응답하세요. 다른 텍스트는 절대 포함하지 마세요.
+{"transcript": "타이핑 내용 전체"}`,
+
+
+  patternName: (transcript, curriculum) => `다음 수능 수학 문제와 교과 패턴명을 분석하여 필수 패턴명을 생성하세요.
+
+교과 패턴명: ${curriculum}
+문제: ${transcript}
+
+[필수 패턴명 작성 규칙]
+1. 반드시 ~하라! 형태의 명령형 동사로 끝낸다
+2. 수험생이 펜을 들고 바로 실행할 수 있는 행동을 담는다 ("이해하라", "생각하라" 금지)
+3. 15자 내외로 간결하게. 길면 "A. B하라!" 2문장 구조로
+4. 교과 패턴명의 수학 용어를 풀이 행동 언어로 변환한다
+5. "무엇을" + "어떻게"의 구조 권장
+6. 교과 패턴명의 단어를 그대로 반복하지 않는다
+
+JSON: {"patternName": "생성된 필수 패턴명"}`,
+
+  theme: (transcript, curriculum, pattern) => `다음 수능 수학 문제의 패턴 설명을 작성하세요.
+
+교과 패턴명: ${curriculum}
+필수 패턴명: ${pattern}
+문제: ${transcript}
+
+[패턴 설명 작성 규칙]
+1. 2~3줄로 제한 (핵심 상황 포착 + 풀이 행동 + 선택적 기억 장치)
+2. 첫 줄: "~이 보이면?", "~꼴이 나오면" 신호 감지형
+3. 둘째 줄 이후: "~하면 돼", "~가 보여!" 즉각 실행 가능한 행동을 구어체로
+4. "이해하라", "파악하라" 같은 추상적 표현 금지
+5. 핵심 키워드는 <red>키워드</red> 태그로 강조 (문장당 1~2개)
+6. 10대 학생이 읽기 편한 구어체 사용
+
+JSON: {"theme": "패턴 설명 내용 (<red>태그 포함)"}`,
+
+  cond: (transcript) => `다음 수능 수학 문제의 조건을 정리하세요.
+
+문제: ${transcript}
+
+[작성 규칙]
+1. 문제에 언급된 순서대로 ①②③... 원기호로 번호 부여
+2. 조건은 문제에 주어진 표현을 그대로 사용
+3. 구해야 할 것도 번호 부여하여 함께 나열
+4. 하나의 조건에 하나의 번호
+5. 부가 설명·풀이적 해석 금지
+
+JSON: {"conditions": "①...\\n②...\\n③..."}`,
+
+  strat: (transcript, conditions) => `다음 수능 수학 문제의 풀이 전략을 작성하세요.
+
+문제: ${transcript}
+조건 정리: ${conditions}
+
+[작성 규칙]
+1. 조건 번호(①②③...)를 문장 안에 직접 사용
+2. 1~2문장으로 제한 (진입점 → 핵심 행동 → 목표 도달)
+3. 실제 단계별 풀이의 Step 순서와 정확히 일치
+4. 수학 용어는 정확하게, 구어체 없이 간결한 서술체
+5. 마지막 문장은 반드시 "구한다"로 마무리
+
+JSON: {"strategy": "풀이 전략 문장"}`,
+
+  sol: (transcript, conditions, strategy, curriculum, pattern) => `다음 수능 수학 문제의 단계별 풀이와 Check를 작성하세요.
+
+교과 패턴명: ${curriculum}
+필수 패턴명: ${pattern}
+문제: ${transcript}
+조건 정리: ${conditions}
+풀이 전략: ${strategy}
+
+[단계별 풀이 규칙]
+1. 풀이 전략의 순서를 그대로 따른다
+2. 각 Step 제목: "nStep  핵심 행동 서술"
+3. 풀이 과정은 생략 없이 단계적으로 (수식은 LaTeX)
+4. Check 필요 지점에 ※ 삽입 (여러 개면 ※(Check1), ※(Check2))
+5. 해설을 그대로 옮기지 않고 패턴·전략에 최적화된 풀이로 재작성
+
+[Check 규칙]
+1. 풀이 하단에 별도 배치
+2. 여러 개면 Check1, Check2로 구분
+3. 수험생 실수 지점 또는 핵심 원리를 2~4문장으로
+
+JSON: {
+  "solution": "nStep 제목\\n풀이 내용\\n\\nnStep 제목\\n풀이 내용",
+  "checks": "Check1: ...\\nCheck2: ...",
+  "svg": "SVG 코드 또는 빈 문자열",
+  "answer": "정답"
+}`,
+
+  formula: (transcript, solution, curriculum, pattern) => `다음 수능 수학 문제에 적용 가능한 개꿀 공식을 작성하세요.
+
+교과 패턴명: ${curriculum}
+필수 패턴명: ${pattern}
+문제: ${transcript}
+풀이: ${solution}
+
+[작성 규칙]
+1. 교과서에 없지만 수학적으로 완벽하게 성립하는 공식만 제시
+2. 수학적 근거 불분명하면 작성 금지
+3. [공식 일반화]: 일반화된 조건·기호로 도출, 필요시 증명 추가
+4. [공식 적용]: 이 문제의 수치를 직접 대입하여 결과 도출
+5. 해당 없으면 exists: false
+
+JSON: {
+  "exists": true or false,
+  "generalization": "[공식 일반화] 내용",
+  "application": "[공식 적용] 내용",
+  "proof": "증명 내용 또는 빈 문자열"
+}`,
+
+  feedback: (cornerName, current, fb) => `다음 수능 패턴 원고 코너를 피드백에 따라 수정하세요.
+
+코너: ${cornerName}
+현재 내용: ${current}
+피드백: ${fb}
+
+원래 코너의 JSON 형식과 동일하게 수정된 내용을 응답하세요.
+반드시 순수 JSON만 응답하세요. 마크다운 코드블록 없이.`,
+
+  simItem: (original, difficulty) => `다음 수능 수학 문제를 기반으로 유사 문항을 생성하세요.
+
+원본 문제:
+${original}
+
+난이도 조정: ${difficulty >= 0 ? '+' : ''}${difficulty}%
+${difficulty < 0 ? '→ 조건을 단순화하거나 제거하여 더 쉽게 만드세요.' : difficulty === 0 ? '→ 숫자와 계수만 변경하고 풀이 구조는 완전히 동일하게 유지하세요.' : '→ 조건을 추가하거나 복잡하게 만들어 더 어렵게 만드세요.'}
+
+[생성 규칙]
+1. 수능 스타일 유지 (숫자·계수는 깔끔하게)
+2. 원본과 동일한 풀이 전략·구조 사용
+3. 답이 0 포함 자연수 세 자리 이하 → 주관식 / 그 외 → 5지선다 객관식
+4. 단계별 풀이는 nStep 형식, Check는 ※ 표시 후 하단에 별도 정리
+
+JSON: {
+  "problem": "문제 내용 (LaTeX 포함)",
+  "type": "객관식" or "주관식",
+  "choices": ["① ...", "② ...", "③ ...", "④ ...", "⑤ ..."],
+  "solution": "단계별 풀이",
+  "checks": "Check 내용",
+  "svg": "SVG 코드 또는 빈 문자열",
+  "answer": "정답"
+}`
+};
+
+// ========================
+// 파일 처리
+// ========================
+function ev(e) { e.preventDefault(); e.currentTarget.classList.add('dragover'); }
+function el(e) { e.currentTarget.classList.remove('dragover'); }
+function ed(e, t) {
+  e.preventDefault(); e.currentTarget.classList.remove('dragover');
+  const f = e.dataTransfer.files[0];
+  if (f) t === 'Q' ? processFileQ(f) : processFileA(f);
+}
+function onFileQ(inp) { if (inp.files[0]) processFileQ(inp.files[0]); }
+function onFileA(inp) { if (inp.files[0]) processFileA(inp.files[0]); }
+
+function processFile(file, side) {
+  const allowed = ['image/jpeg','image/png','image/gif','image/webp','application/pdf'];
+  if (!allowed.includes(file.type)) { alert('JPG, PNG, GIF, WebP, PDF만 가능합니다.'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    const b64 = e.target.result.split(',')[1];
+    if (side === 'Q') { S.fileB64Q = b64; S.fileMimeQ = file.type; }
+    else { S.fileB64A = b64; S.fileMimeA = file.type; }
+    if (file.type.startsWith('image/')) {
+      const img = document.getElementById(side === 'Q' ? 'prevQ' : 'prevA');
+      img.src = e.target.result; img.style.display = 'block';
+    }
+    checkFiles();
+  };
+  reader.readAsDataURL(file);
+}
+function processFileQ(f) { processFile(f, 'Q'); }
+function processFileA(f) { processFile(f, 'A'); }
+
+function checkFiles() {
+  document.getElementById('btnTranscript').disabled = !S.fileB64Q;
+  if (S.fileB64Q || S.fileB64A) document.getElementById('btnClear').classList.remove('hidden');
+}
+function clearFiles() {
+  S.fileB64Q = S.fileMimeQ = S.fileB64A = S.fileMimeA = null;
+  ['prevQ','prevA'].forEach(id => { const e = document.getElementById(id); e.src=''; e.style.display='none'; });
+  ['fileQ','fileA'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('btnTranscript').disabled = true;
+  document.getElementById('btnClear').classList.add('hidden');
+}
+
+function buildFileParts(b64Q, mimeQ, b64A, mimeA) {
+  const parts = [];
+  if (mimeQ === 'application/pdf')
+    parts.push({type:'document', source:{type:'base64', media_type:'application/pdf', data:b64Q}});
+  else
+    parts.push({type:'image', source:{type:'base64', media_type:mimeQ, data:b64Q}});
+  if (b64A) {
+    if (mimeA === 'application/pdf')
+      parts.push({type:'document', source:{type:'base64', media_type:'application/pdf', data:b64A}});
+    else
+      parts.push({type:'image', source:{type:'base64', media_type:mimeA, data:b64A}});
+  }
+  return parts;
+}
+
+// ========================
+// 타이핑
+// ========================
+async function startTranscript() {
+  if (!S.apiKey) { alert('API 키를 먼저 저장해주세요.'); return; }
+  showLoad('loadT');
+  try {
+    const parts = buildFileParts(S.fileB64Q, S.fileMimeQ, S.fileB64A, S.fileMimeA);
+    parts.push({type:'text', text: PROMPTS.transcript(!!S.fileB64A)});
+    const res = await api([{role:'user', content:parts}], 3000);
+    S.transcript = res.transcript;
+    document.getElementById('transcriptEdit').value = S.transcript;
+    showStep(2); renderMath();
+  } catch(e) { alert('오류: ' + e.message); }
+  finally { hideLoad('loadT'); }
+}
+
+async function reqCorrect() {
+  if (!S.apiKey) { alert('API 키를 먼저 저장해주세요.'); return; }
+  const current = document.getElementById('transcriptEdit').value;
+  const correction = prompt('수정 요청 내용:');
+  if (!correction) return;
+  showLoad('loadC');
+  try {
+    const res = await api([{role:'user', content:`현재 타이핑:\n${current}\n\n수정 요청: ${correction}\n\nJSON: {"transcript": "수정된 내용"}`}], 3000);
+    S.transcript = res.transcript;
+    document.getElementById('transcriptEdit').value = S.transcript;
+    renderMath();
+  } catch(e) { alert('오류: ' + e.message); }
+  finally { hideLoad('loadC'); }
+}
+
+function confirmTranscript() {
+  S.confirmed = document.getElementById('transcriptEdit').value;
+  if (!S.confirmed.trim()) { alert('내용을 확인해주세요.'); return; }
+  showStep(3);
+}
+
+// ========================
+// 패턴명
+// ========================
+async function genPatternName() {
+  if (!S.apiKey) { alert('API 키를 먼저 저장해주세요.'); return; }
+  const curriculum = document.getElementById('inputCurriculum').value.trim();
+  if (!curriculum) { alert('교과 패턴명을 먼저 입력해주세요.'); return; }
+  showLoad('loadP');
+  try {
+    const res = await api([{role:'user', content: PROMPTS.patternName(S.confirmed, curriculum)}]);
+    document.getElementById('inputPattern').value = res.patternName;
+  } catch(e) { alert('오류: ' + e.message); }
+  finally { hideLoad('loadP'); }
+}
+
+function confirmPattern() {
+  S.curriculumPattern = document.getElementById('inputCurriculum').value.trim();
+  S.essentialPattern = document.getElementById('inputPattern').value.trim();
+  if (!S.curriculumPattern) { alert('교과 패턴명을 입력해주세요.'); return; }
+  if (!S.essentialPattern) { alert('필수 패턴명을 입력하거나 생성해주세요.'); return; }
+  showStep(4);
+  genCorner('theme');
+}
+
+// ========================
+// 코너 생성
+// ========================
+async function genCorner(key) {
+  if (!S.apiKey) { alert('API 키를 먼저 저장해주세요.'); return; }
+  const t = S.confirmed, cu = S.curriculumPattern, pa = S.essentialPattern, c = S.corners;
+  showLoad('load' + cap(key));
+  try {
+    let res;
+    switch(key) {
+      case 'theme':
+        res = await api([{role:'user', content: PROMPTS.theme(t, cu, pa)}]);
+        c.theme = res.theme;
+        setContent('contentTheme', redMark(c.theme));
+        break;
+      case 'cond':
+        res = await api([{role:'user', content: PROMPTS.cond(t)}]);
+        c.cond = res.conditions;
+        setContent('contentCond', renderText(c.cond));
+        break;
+      case 'strat':
+        res = await api([{role:'user', content: PROMPTS.strat(t, c.cond)}]);
+        c.strat = res.strategy;
+        setContent('contentStrat', renderText(c.strat));
+        break;
+      case 'sol':
+        res = await api([{role:'user', content: PROMPTS.sol(t, c.cond, c.strat, cu, pa)}], 4000);
+        c.sol = res.solution; c.answer = res.answer;
+        setContent('contentSol', renderText(c.sol));
+        if (res.svg) document.getElementById('svgSol').innerHTML = res.svg;
+        if (res.checks && res.checks.trim()) {
+          c.check = res.checks;
+          setContent('contentCheck', renderText(c.check));
+        }
+        document.getElementById('contentAnswer').innerHTML = `<span class="answer-box">${res.answer}</span>`;
+        break;
+      case 'check':
+        res = await api([{role:'user', content: PROMPTS.sol(t, c.cond, c.strat, cu, pa)}], 4000);
+        if (res.checks) { c.check = res.checks; setContent('contentCheck', renderText(c.check)); }
+        break;
+      case 'formula':
+        res = await api([{role:'user', content: PROMPTS.formula(t, c.sol, cu, pa)}]);
+        if (res.exists) {
+          document.getElementById('formulaLeft').innerHTML = renderText(res.generalization);
+          document.getElementById('formulaRight').innerHTML = renderText(res.application);
+          if (res.proof && res.proof.trim()) {
+            document.getElementById('formulaProofContent').innerHTML = renderText(res.proof);
+            show('formulaProof');
+          }
+          c.formula = res.generalization + '\n' + res.application;
+        } else {
+          document.getElementById('formulaLeft').innerHTML = '<p style="color:#888;font-size:13px">이 문제에 해당하는 개꿀 공식이 없습니다.</p>';
+          document.getElementById('formulaRight').innerHTML = '';
+          c.formula = '해당 없음';
+        }
+        break;
+    }
+    renderMath();
+  } catch(e) { alert('오류: ' + e.message); }
+  finally { hideLoad('load' + cap(key)); }
+}
+
+// ========================
+// 피드백 반영
+// ========================
+async function applyFeedback(key) {
+  if (!S.apiKey) { alert('API 키를 먼저 저장해주세요.'); return; }
+  const fb = document.getElementById('fb' + cap(key)).value.trim();
+  if (!fb) { alert('피드백 내용을 입력해주세요.'); return; }
+  const current = S.corners[key] || '';
+  const cornerNames = {theme:'패턴 설명', cond:'조건 정리', strat:'풀이 전략', sol:'단계별 풀이', check:'Check', formula:'개꿀 공식'};
+  showLoad('load' + cap(key));
+  try {
+    const res = await api([{role:'user', content: PROMPTS.feedback(cornerNames[key], current, fb)}], 3000);
+    if (key === 'theme' && res.theme) { S.corners.theme = res.theme; setContent('contentTheme', redMark(res.theme)); }
+    else if (key === 'cond' && res.conditions) { S.corners.cond = res.conditions; setContent('contentCond', renderText(res.conditions)); }
+    else if (key === 'strat' && res.strategy) { S.corners.strat = res.strategy; setContent('contentStrat', renderText(res.strategy)); }
+    else if (key === 'sol' && res.solution) {
+      S.corners.sol = res.solution; setContent('contentSol', renderText(res.solution));
+      if (res.svg) document.getElementById('svgSol').innerHTML = res.svg;
+      if (res.answer) { S.corners.answer = res.answer; document.getElementById('contentAnswer').innerHTML = `<span class="answer-box">${res.answer}</span>`; }
+      if (res.checks) { S.corners.check = res.checks; setContent('contentCheck', renderText(res.checks)); }
+    }
+    else if (key === 'check' && res.checks) { S.corners.check = res.checks; setContent('contentCheck', renderText(res.checks)); }
+    else if (key === 'formula' && res.exists !== false) {
+      if (res.generalization) document.getElementById('formulaLeft').innerHTML = renderText(res.generalization);
+      if (res.application) document.getElementById('formulaRight').innerHTML = renderText(res.application);
+      if (res.proof && res.proof.trim()) { document.getElementById('formulaProofContent').innerHTML = renderText(res.proof); show('formulaProof'); }
+      S.corners.formula = (res.generalization || '') + '\n' + (res.application || '');
+    }
+    document.getElementById('fb' + cap(key)).value = '';
+    S.okStatus[key] = false;
+    document.getElementById('badge' + cap(key)).classList.add('hidden');
+    // 화면 강제 갱신
+    setTimeout(() => {
+      renderMath();
+      const card = document.getElementById('card' + cap(key));
+      if (card) {
+        card.style.display = 'none';
+        card.offsetHeight; // 리플로우 강제
+        card.style.display = '';
+      }
+    }, 100);
+  } catch(e) { alert('오류: ' + e.message); }
+  finally { hideLoad('load' + cap(key)); }
+}
+
+
+// ========================
+// OK & 다음 코너
+// ========================
+const CORNER_NEXT = { theme:'cond', cond:'strat', strat:'sol', sol:null, check:'formula', formula:null };
+
+function okCorner(key) {
+  S.okStatus[key] = true;
+  document.getElementById('badge' + cap(key)).classList.remove('hidden');
+  if (key === 'sol') {
+    genCorner('formula');
+  } else if (CORNER_NEXT[key]) {
+    genCorner(CORNER_NEXT[key]);
+  } else {
+    show('confirmAllWrap');
+    scrollToEl('confirmAllWrap');
+  }
+}
+
+// ========================
+// 내보내기
+// ========================
+function buildExport() {
+  const c = S.corners;
+  const md = `# 수능 패턴 공략집
+
+**교과 패턴명:** ${S.curriculumPattern}
+**필수 패턴명:** ${S.essentialPattern}
+
+---
+
+## 패턴 설명
+${c.theme.replace(/<red>/g,'').replace(/<\/red>/g,'')}
+
+## 조건 정리
+${c.cond}
+
+## 풀이 전략
+${c.strat}
+
+## 단계별 풀이
+${c.sol}
+
+## Check
+${c.check}
+
+## 정답
+${c.answer}
+
+## 개꿀 공식
+${c.formula || '해당 없음'}
+`;
+  document.getElementById('exportContent').textContent = md;
+  // step5 강제 활성화
+  const step5 = document.getElementById('step5');
+  if (step5) {
+    step5.classList.remove('hidden');
+    step5.classList.remove('section-disabled');
+  }
+  scrollToEl('step5');
+
+}
+
+function dlMD() {
+  const md = document.getElementById('exportContent').textContent;
+  const blob = new Blob([md], {type:'text/markdown'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${S.curriculumPattern}_${S.essentialPattern}.md`;
+  a.click();
+}
+function dlPDF() { window.print(); }
+
+// ========================
+// 기능 2
+// ========================
+function f2ed(e, t) {
+  e.preventDefault(); e.currentTarget.classList.remove('dragover');
+  const f = e.dataTransfer.files[0];
+  if (f) t === 'Q' ? f2processFileQ(f) : f2processFileA(f);
+}
+function f2onFileQ(inp) { if (inp.files[0]) f2processFileQ(inp.files[0]); }
+function f2onFileA(inp) { if (inp.files[0]) f2processFileA(inp.files[0]); }
+function f2processFile(file, side) {
+  const allowed = ['image/jpeg','image/png','image/gif','image/webp','application/pdf'];
+  if (!allowed.includes(file.type)) { alert('JPG, PNG, GIF, WebP, PDF만 가능합니다.'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    const b64 = e.target.result.split(',')[1];
+    if (side === 'Q') { S2.fileB64Q=b64; S2.fileMimeQ=file.type; }
+    else { S2.fileB64A=b64; S2.fileMimeA=file.type; }
+    if (file.type.startsWith('image/')) {
+      const img = document.getElementById(side==='Q'?'f2prevQ':'f2prevA');
+      img.src = e.target.result; img.style.display = 'block';
+    }
+    f2checkFiles();
+  };
+  reader.readAsDataURL(file);
+}
+function f2processFileQ(f) { f2processFile(f,'Q'); }
+function f2processFileA(f) { f2processFile(f,'A'); }
+function f2checkFiles() {
+  document.getElementById('f2btnTranscript').disabled = !S2.fileB64Q;
+  if (S2.fileB64Q||S2.fileB64A) document.getElementById('f2btnClear').classList.remove('hidden');
+}
+function f2clearFiles() {
+  S2.fileB64Q=S2.fileMimeQ=S2.fileB64A=S2.fileMimeA=null;
+  ['f2prevQ','f2prevA'].forEach(id=>{const e=document.getElementById(id);e.src='';e.style.display='none';});
+  ['f2fileQ','f2fileA'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f2btnTranscript').disabled=true;
+  document.getElementById('f2btnClear').classList.add('hidden');
+}
+async function f2startTranscript() {
+  if (!S.apiKey) { alert('API 키를 먼저 저장해주세요.'); return; }
+  showLoad('f2loadT');
+  try {
+    const parts = buildFileParts(S2.fileB64Q, S2.fileMimeQ, S2.fileB64A, S2.fileMimeA);
+    parts.push({type:'text', text: PROMPTS.transcript(!!S2.fileB64A)});
+    const res = await api([{role:'user', content:parts}], 3000);
+    S2.transcript = res.transcript;
+    document.getElementById('f2transcriptEdit').value = S2.transcript;
+    f2showStep(2); renderMath();
+  } catch(e) { alert('오류: '+e.message); }
+  finally { hideLoad('f2loadT'); }
+}
+async function f2reqCorrect() {
+  if (!S.apiKey) { alert('API 키를 먼저 저장해주세요.'); return; }
+  const current = document.getElementById('f2transcriptEdit').value;
+  const correction = prompt('수정 요청 내용:');
+  if (!correction) return;
+  showLoad('f2loadC');
+  try {
+    const res = await api([{role:'user', content:`현재:\n${current}\n수정: ${correction}\nJSON:{"transcript":"수정된 내용"}`}], 3000);
+    S2.transcript = res.transcript;
+    document.getElementById('f2transcriptEdit').value = S2.transcript;
+    renderMath();
+  } catch(e) { alert('오류: '+e.message); }
+  finally { hideLoad('f2loadC'); }
+}
+function f2confirmTranscript() {
+  S2.confirmed = document.getElementById('f2transcriptEdit').value;
+  if (!S2.confirmed.trim()) { alert('내용을 확인해주세요.'); return; }
+  f2showStep(3); updateSimRows();
+}
+function updateSimRows() {
+  const count = parseInt(document.getElementById('simCount').value) || 2;
+  const container = document.getElementById('simRows');
+  while (container.children.length > count) container.removeChild(container.lastChild);
+  for (let i = container.children.length; i < count; i++) {
+    const row = document.createElement('div');
+    row.className = 'sim-item-row';
+    const defaultDiff = i===0 ? -30 : i===1 ? 20 : 0;
+    const hint = i===0 ? '쉬움 (-30%)' : i===1 ? '어려움 (+20%)' : '동일 (0%)';
+    row.innerHTML = `
+      <div class="sim-item-label">문항 ${i+1}</div>
+      <div>
+        <input type="number" class="difficulty-input" id="diff${i}" value="${defaultDiff}" placeholder="%">
+        <div class="difficulty-hint">난이도 (%)</div>
+      </div>
+      <div style="font-size:12px;color:#888;">${hint}</div>`;
+    container.appendChild(row);
+  }
+}
+async function f2generateAll() {
+  if (!S.apiKey) { alert('API 키를 먼저 저장해주세요.'); return; }
+  const count = parseInt(document.getElementById('simCount').value) || 2;
+  showLoad('f2loadGen');
+  S2.simItems = [];
+  const resultsDiv = document.getElementById('f2step4');
+  resultsDiv.innerHTML = '';
+  try {
+    for (let i = 0; i < count; i++) {
+      const diff = parseInt(document.getElementById('diff' + i).value) || 0;
+      const res = await api([{role:'user', content: PROMPTS.simItem(S2.confirmed, diff)}], 4000);
+      S2.simItems.push({...res, difficulty:diff, index:i+1});
+      resultsDiv.innerHTML += renderSimCard(res, i+1, diff);
+    }
+    f2showStep(4); renderMath();
+    f2buildExport(); f2showStep(5);
+  } catch(e) { alert('오류: '+e.message); }
+  finally { hideLoad('f2loadGen'); }
+}
+function renderSimCard(item, index, diff) {
+  const diffLabel = diff < 0 ? `쉬움 (${diff}%)` : diff===0 ? `동일 (0%)` : `어려움 (+${diff}%)`;
+  const choicesHtml = item.type==='객관식' && item.choices?.length > 0
+    ? `<div class="sim-section"><div class="sim-section-label">선택지</div><div class="sim-content">${item.choices.join('<br>')}</div></div>` : '';
+  const svgHtml = item.svg ? `<div class="svg-container">${item.svg}</div>` : '';
+  const checksHtml = item.checks ? `<div class="check-box"><div class="check-title">Check</div>${renderText(item.checks)}</div>` : '';
+  return `
+<div class="sim-result-card">
+  <div class="sim-result-title">유사 문항 ${index} — ${diffLabel} · ${item.type}</div>
+  <div class="sim-section"><div class="sim-section-label">문제</div><div class="sim-content">${renderText(item.problem)}</div></div>
+  ${choicesHtml}
+  <div class="sim-section"><div class="sim-section-label">풀이</div><div class="sim-content">${renderText(item.solution)}</div></div>
+  ${checksHtml}
+  ${svgHtml}
+  <div class="sim-answer">정답: ${item.answer}</div>
+</div>`;
+}
+function f2buildExport() {
+  let md = `# 유사 문항 모음\n\n원본:\n${S2.confirmed}\n\n---\n\n`;
+  S2.simItems.forEach((item, i) => {
+    md += `## 유사 문항 ${i+1} (${item.difficulty>=0?'+':''}${item.difficulty}%, ${item.type})\n\n`;
+    md += `### 문제\n${item.problem}\n\n`;
+    if (item.type==='객관식' && item.choices?.length > 0) md += item.choices.join('\n') + '\n\n';
+    md += `### 풀이\n${item.solution}\n\n`;
+    if (item.checks) md += `### Check\n${item.checks}\n\n`;
+    md += `### 정답\n${item.answer}\n\n---\n\n`;
+  });
+  document.getElementById('f2exportContent').textContent = md;
+}
+function f2dlMD() {
+  const md = document.getElementById('f2exportContent').textContent;
+  const blob = new Blob([md],{type:'text/markdown'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = '유사문항.md'; a.click();
+}
+
+// ========================
+// 스텝 내비 — 기능 1
+// ========================
+function showStep(n) {
+  S.step = n;
+  for (let i = 1; i <= 5; i++) {
+    const el = document.getElementById('step' + i);
+    if (!el) continue;
+    el.classList.remove('hidden');
+    el.classList.toggle('section-disabled', i > n);
+  }
+  ['cardTheme','cardCond','cardStrat','cardSol','cardCheck','cardAnswer','cardFormula','confirmAllWrap'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('hidden');
+    el.classList.toggle('section-disabled', n < 4);
+  });
+  for (let i = 1; i <= 5; i++) {
+    const el = document.getElementById('sn' + i);
+    if (!el) continue;
+    el.classList.remove('active', 'done');
+    if (i < n) el.classList.add('done');
+    else if (i === n) el.classList.add('active');
+  }
+  scrollToEl('step' + Math.min(n, 5));
+}
+
+// ========================
+// 스텝 내비 — 기능 2
+// ========================
+function f2showStep(n) {
+  S2.step = n;
+  for (let i = 1; i <= 5; i++) {
+    const el = document.getElementById('f2step' + i);
+    if (!el) continue;
+    el.classList.remove('hidden');
+    el.classList.toggle('section-disabled', i > n);
+  }
+  for (let i = 1; i <= 5; i++) {
+    const el = document.getElementById('sn2_' + i);
+    if (!el) continue;
+    el.classList.remove('active', 'done');
+    if (i < n) el.classList.add('done');
+    else if (i === n) el.classList.add('active');
+  }
+  scrollToEl('f2step' + Math.min(n, 5));
+}
+
+// ========================
+// 유틸
+// ========================
+function show(id) { const e=document.getElementById(id); if(e) e.classList.remove('hidden'); }
+function hide(id) { const e=document.getElementById(id); if(e) e.classList.add('hidden'); }
+function showLoad(id) { const e=document.getElementById(id); if(e) e.classList.add('show'); }
+function hideLoad(id) { const e=document.getElementById(id); if(e) e.classList.remove('show'); }
+function scrollToEl(id) { const e=document.getElementById(id); if(e) e.scrollIntoView({behavior:'smooth'}); }
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function setContent(id, html) {
+  const e = document.getElementById(id);
+  if (!e) return;
+  // KaTeX 렌더링 충돌 방지: 부모 노드를 교체
+  const newEl = e.cloneNode(false);
+  newEl.innerHTML = html;
+  e.parentNode.replaceChild(newEl, e);
+  // KaTeX 재렌더링
+  setTimeout(() => {
+    if (typeof renderMathInElement === 'function') {
+      renderMathInElement(newEl, {
+        delimiters: [
+          {left:'\\(', right:'\\)', display:false},
+          {left:'\\[', right:'\\]', display:true},
+          {left:'$$', right:'$$', display:true},
+          {left:'$', right:'$', display:false}
+        ],
+        throwOnError: false
+      });
+    }
+  }, 50);
+}
+
+function renderText(text) { return text ? text.replace(/\n/g,'<br>') : ''; }
+function redMark(text) {
+  if (!text) return '';
+  return text.replace(/<red>/g,'<span class="red">').replace(/<\/red>/g,'</span>').replace(/\n/g,'<br>');
+}
+function renderMath() {
+  setTimeout(() => {
+    if (typeof renderMathInElement === 'function') {
+      renderMathInElement(document.body, {
+        delimiters: [
+          {left:'\\(', right:'\\)', display:false},
+          {left:'\\[', right:'\\]', display:true},
+          {left:'$$', right:'$$', display:true},
+          {left:'$', right:'$', display:false}
+        ],
+        throwOnError: false,
+        ignoredTags: ['script','noscript','style','textarea','pre','code'],
+        ignoredClasses: ['export-box']
+      });
+    }
+  }, 300);
+}
+
+
+// 초기화
+showStep(1);
+f2showStep(1);
+updateSimRows();
+</script>
+</body>
+</html>
